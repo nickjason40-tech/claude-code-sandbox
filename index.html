@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>European Football Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+      <div class="badge">⚽ QUIZ</div>
+      <h1>European Football</h1>
+      <p class="subtitle">Test your knowledge of the beautiful game across Europe's greatest clubs, players, and tournaments.</p>
+      <div class="stats-row">
+        <div class="stat"><span class="stat-num">20</span><span class="stat-label">Questions</span></div>
+        <div class="stat"><span class="stat-num">6</span><span class="stat-label">Categories</span></div>
+        <div class="stat"><span class="stat-num">30s</span><span class="stat-label">Per question</span></div>
+      </div>
+      <button id="start-btn" class="btn btn-primary">Kick Off!</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+      <header class="quiz-header">
+        <div class="progress-info">
+          <span id="question-counter">Question 1 / 20</span>
+          <span id="category-badge" class="category-pill">History</span>
+        </div>
+        <div class="score-display">Score: <span id="live-score">0</span></div>
+      </header>
+
+      <div class="timer-bar-wrap">
+        <div id="timer-bar" class="timer-bar"></div>
+      </div>
+      <div id="timer-text" class="timer-text">30</div>
+
+      <div class="question-card">
+        <p id="question-text" class="question-text"></p>
+      </div>
+
+      <div id="options-grid" class="options-grid"></div>
+
+      <button id="next-btn" class="btn btn-secondary hidden">Next →</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+      <div id="trophy" class="trophy">🏆</div>
+      <h2 id="result-title">Well Played!</h2>
+      <p id="result-subtitle" class="subtitle"></p>
+      <div class="final-score-wrap">
+        <span id="final-score" class="final-score">0</span>
+        <span class="final-score-max">/ 20</span>
+      </div>
+      <div id="category-breakdown" class="category-breakdown"></div>
+      <div class="result-buttons">
+        <button id="retry-btn" class="btn btn-primary">Play Again</button>
+        <button id="review-btn" class="btn btn-secondary">Review Answers</button>
+      </div>
+    </div>
+
+    <!-- Review Screen -->
+    <div id="review-screen" class="screen">
+      <h2>Answer Review</h2>
+      <div id="review-list" class="review-list"></div>
+      <button id="back-btn" class="btn btn-secondary">← Back to Results</button>
+    </div>
+
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>
