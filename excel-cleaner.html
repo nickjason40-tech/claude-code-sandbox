@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel HTML Cleaner</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="excel-cleaner.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Excel HTML Cleaner</h1>
+      <p class="subtitle">Remove redundant HTML tags from Excel spreadsheet cells</p>
+    </header>
+
+    <section class="upload-section" id="uploadSection">
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">&#128196;</div>
+        <p>Drag &amp; drop your Excel file here</p>
+        <p class="small">or</p>
+        <label class="btn btn-primary" for="fileInput">Browse File</label>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm" hidden />
+        <p class="small muted">Supports .xlsx, .xls, .xlsm</p>
+      </div>
+    </section>
+
+    <section class="options-section" id="optionsSection" hidden>
+      <div class="options-card">
+        <h2>Cleaning Options</h2>
+        <div class="options-grid">
+          <label class="option-item">
+            <input type="checkbox" id="optStripAll" checked />
+            <span>Strip all HTML tags</span>
+          </label>
+          <label class="option-item">
+            <input type="checkbox" id="optDecodeEntities" checked />
+            <span>Decode HTML entities (&amp;amp; &rarr; &amp;)</span>
+          </label>
+          <label class="option-item">
+            <input type="checkbox" id="optTrimWhitespace" checked />
+            <span>Trim extra whitespace</span>
+          </label>
+          <label class="option-item">
+            <input type="checkbox" id="optCollapseSpaces" checked />
+            <span>Collapse multiple spaces</span>
+          </label>
+        </div>
+        <div class="file-info" id="fileInfo"></div>
+      </div>
+    </section>
+
+    <section class="preview-section" id="previewSection" hidden>
+      <div class="preview-header">
+        <h2>Preview Changes</h2>
+        <div class="preview-controls">
+          <span class="badge" id="changeBadge">0 cells changed</span>
+          <select id="sheetSelect"></select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table id="previewTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="actions-section" id="actionsSection" hidden>
+      <button class="btn btn-secondary" id="resetBtn">&#8635; Reset</button>
+      <button class="btn btn-primary" id="downloadBtn">&#11015; Download Cleaned File</button>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="excel-cleaner.js"></script>
+</body>
+</html>
