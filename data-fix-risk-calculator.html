@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Fix Risk Assessment Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    background: #f4f5f7;
+    color: #1a1a2e;
+    line-height: 1.5;
+  }
+
+  .page-header {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 20px 32px;
+    border-bottom: 3px solid #2d5be3;
+  }
+
+  .page-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .page-header p {
+    font-size: 12px;
+    color: #a0a8b8;
+    margin-top: 4px;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #dde1e9;
+    border-radius: 6px;
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    background: #f8f9fb;
+    border-bottom: 1px solid #dde1e9;
+    padding: 12px 20px;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .card-header h2 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4a5568;
+  }
+
+  .card-body {
+    padding: 20px;
+  }
+
+  .meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .meta-field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #2d3748;
+  }
+
+  .meta-field input[type="text"] {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1a1a2e;
+    transition: border-color 0.15s;
+  }
+
+  .meta-field input[type="text"]:focus {
+    outline: none;
+    border-color: #2d5be3;
+    box-shadow: 0 0 0 3px rgba(45,91,227,0.1);
+  }
+
+  .factors-grid {
+    display: grid;
+    gap: 20px;
+  }
+
+  .factor-block {
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .factor-title {
+    background: #f0f4ff;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2d3748;
+    border-bottom: 1px solid #d4dcf5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .factor-title .weight-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: #5a6a8a;
+    background: #dde6ff;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .factor-options {
+    padding: 10px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .radio-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 4px;
+    transition: background 0.1s;
+  }
+
+  .radio-option:hover {
+    background: #f7f8fb;
+  }
+
+  .radio-option input[type="radio"] {
+    margin-top: 2px;
+    accent-color: #2d5be3;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  .radio-option .option-label {
+    font-size: 13px;
+    color: #2d3748;
+    line-height: 1.4;
+  }
+
+  .radio-option .score-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: #2d5be3;
+    background: #eef2ff;
+    padding: 1px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: background 0.15s, opacity 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: #2d5be3;
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #2249c4; }
+
+  .btn-secondary {
+    background: #fff;
+    color: #4a5568;
+    border: 1px solid #cbd5e0;
+  }
+
+  .btn-secondary:hover { background: #f4f5f7; }
+
+  .btn-print {
+    background: #fff;
+    color: #4a5568;
+    border: 1px solid #cbd5e0;
+    margin-left: auto;
+  }
+
+  .btn-print:hover { background: #f4f5f7; }
+
+  #results {
+    display: none;
+  }
+
+  .tier-display {
+    text-align: center;
+    padding: 28px 20px 20px;
+  }
+
+  .tier-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #718096;
+    margin-bottom: 8px;
+  }
+
+  .tier-value {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .tier-low    { color: #276749; }
+  .tier-medium { color: #92400e; }
+  .tier-high   { color: #9b1c1c; }
+
+  .score-display {
+    font-size: 15px;
+    color: #4a5568;
+    margin-top: 6px;
+  }
+
+  .tier-bar-wrap {
+    margin: 18px auto 0;
+    max-width: 400px;
+  }
+
+  .tier-bar-track {
+    height: 10px;
+    background: linear-gradient(to right, #276749 0%, #276749 33.3%, #b7791f 33.3%, #b7791f 66.6%, #c53030 66.6%, #c53030 100%);
+    border-radius: 5px;
+    position: relative;
+  }
+
+  .tier-marker {
+    position: absolute;
+    top: -4px;
+    width: 18px;
+    height: 18px;
+    background: #1a1a2e;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    transition: left 0.4s ease;
+  }
+
+  .tier-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #718096;
+    margin-top: 5px;
+    padding: 0 2px;
+  }
+
+  .override-callout {
+    margin: 16px 20px;
+    padding: 12px 16px;
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    border-left: 4px solid #c53030;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #742a2a;
+    display: none;
+  }
+
+  .override-callout strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .breakdown-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .breakdown-table th {
+    background: #f8f9fb;
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #718096;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .breakdown-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #edf2f7;
+    color: #2d3748;
+    vertical-align: top;
+  }
+
+  .breakdown-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .breakdown-table .contribution {
+    font-weight: 600;
+    color: #2d5be3;
+    text-align: right;
+  }
+
+  .breakdown-table .total-row td {
+    background: #f8f9fb;
+    font-weight: 700;
+    border-top: 2px solid #e2e8f0;
+  }
+
+  .tier-chip {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .chip-low    { background: #c6f6d5; color: #22543d; }
+  .chip-medium { background: #fefcbf; color: #744210; }
+  .chip-high   { background: #fed7d7; color: #742a2a; }
+
+  /* Print styles */
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .page-header { background: #1a1a2e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .actions, .no-print { display: none !important; }
+    #results { display: block !important; }
+    .card { border: 1px solid #ccc; break-inside: avoid; }
+    .tier-bar-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header no-print">
+  <h1>Data Fix Risk Assessment Calculator</h1>
+  <p>Ad-hoc production data fix risk scoring — for change management documentation and audit evidence</p>
+</div>
+
+<div class="container">
+
+  <!-- Meta / Description -->
+  <div class="card">
+    <div class="card-header"><h2>Fix Details</h2></div>
+    <div class="card-body">
+      <div class="meta-field">
+        <label for="fix-description">Fix description / ticket number <span style="font-weight:400;color:#718096">(optional — for record-keeping)</span></label>
+        <input type="text" id="fix-description" placeholder="e.g., INC-4821 — Correct duplicate order records for customer #8834">
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk Factors -->
+  <div class="card">
+    <div class="card-header"><h2>Risk Factors</h2></div>
+    <div class="card-body">
+      <div class="factors-grid">
+
+        <!-- Factor 1: Execution Method -->
+        <div class="factor-block">
+          <div class="factor-title">
+            1. Execution Method
+            <span class="weight-badge">Weight 15%</span>
+          </div>
+          <div class="factor-options">
+            <label class="radio-option">
+              <input type="radio" name="f1" value="1">
+              <span class="score-tag">1</span>
+              <span class="option-label">Via stored procedure/tool with built-in validation</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f1" value="2">
+              <span class="score-tag">2</span>
+              <span class="option-label">Ad-hoc script, peer-reviewed before running</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f1" value="3">
+              <span class="score-tag">3</span>
+              <span class="option-label">Ad-hoc query/script, no review</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Factor 2: Reversibility -->
+        <div class="factor-block">
+          <div class="factor-title">
+            2. Reversibility
+            <span class="weight-badge">Weight 20%</span>
+          </div>
+          <div class="factor-options">
+            <label class="radio-option">
+              <input type="radio" name="f2" value="1">
+              <span class="score-tag">1</span>
+              <span class="option-label">Tested rollback or restore path available</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f2" value="2">
+              <span class="score-tag">2</span>
+              <span class="option-label">Backup exists but rollback untested</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f2" value="3">
+              <span class="score-tag">3</span>
+              <span class="option-label">No rollback possible (one-way change)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Factor 3: Blast Radius -->
+        <div class="factor-block">
+          <div class="factor-title">
+            3. Blast Radius
+            <span class="weight-badge">Weight 15%</span>
+          </div>
+          <div class="factor-options">
+            <label class="radio-option">
+              <input type="radio" name="f3" value="1">
+              <span class="score-tag">1</span>
+              <span class="option-label">Single record</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f3" value="2">
+              <span class="score-tag">2</span>
+              <span class="option-label">Bounded set (e.g., fewer than 100 records, one entity)</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f3" value="3">
+              <span class="score-tag">3</span>
+              <span class="option-label">Bulk/table-wide or cross-system</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Factor 4: Data Sensitivity / Materiality -->
+        <div class="factor-block">
+          <div class="factor-title">
+            4. Data Sensitivity / Materiality
+            <span class="weight-badge">Weight 25%</span>
+          </div>
+          <div class="factor-options">
+            <label class="radio-option">
+              <input type="radio" name="f4" value="1">
+              <span class="score-tag">1</span>
+              <span class="option-label">Non-sensitive, non-regulated</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f4" value="2">
+              <span class="score-tag">2</span>
+              <span class="option-label">Sensitive but not ICFR/regulated</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f4" value="3">
+              <span class="score-tag">3</span>
+              <span class="option-label">ICFR-relevant, financial, regulated, or PII 5</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Factor 5: Pre-prod Validation -->
+        <div class="factor-block">
+          <div class="factor-title">
+            5. Pre-prod Validation
+            <span class="weight-badge">Weight 15%</span>
+          </div>
+          <div class="factor-options">
+            <label class="radio-option">
+              <input type="radio" name="f5" value="1">
+              <span class="score-tag">1</span>
+              <span class="option-label">Tested in an environment matching production</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f5" value="2">
+              <span class="score-tag">2</span>
+              <span class="option-label">Tested but environment differs materially, or partial testing</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f5" value="3">
+              <span class="score-tag">3</span>
+              <span class="option-label">Untested / emergency execution</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Factor 6: Segregation of Duties -->
+        <div class="factor-block">
+          <div class="factor-title">
+            6. Segregation of Duties
+            <span class="weight-badge">Weight 10%</span>
+          </div>
+          <div class="factor-options">
+            <label class="radio-option">
+              <input type="radio" name="f6" value="1">
+              <span class="score-tag">1</span>
+              <span class="option-label">Requester, executor, and validator are all different people</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f6" value="2">
+              <span class="score-tag">2</span>
+              <span class="option-label">Two of the three roles are distinct</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f6" value="3">
+              <span class="score-tag">3</span>
+              <span class="option-label">Same person requests, executes, and validates</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="card no-print">
+    <div class="card-body actions">
+      <button class="btn btn-primary" onclick="calculate()">Calculate Risk</button>
+      <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+      <button class="btn btn-print" onclick="printSummary()">&#128438; Print / Export Summary</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <div class="card">
+      <div class="card-header"><h2>Risk Assessment Result</h2></div>
+
+      <div class="tier-display">
+        <div class="tier-label">Overall Risk Tier</div>
+        <div class="tier-value" id="tier-text"></div>
+        <div class="score-display">Weighted score: <strong id="score-text"></strong> / 3.00</div>
+        <div class="tier-bar-wrap no-print">
+          <div class="tier-bar-track">
+            <div class="tier-marker" id="tier-marker"></div>
+          </div>
+          <div class="tier-bar-labels">
+            <span>1.0 — Low</span>
+            <span>1.61 — Medium</span>
+            <span>2.31 — High — 3.0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="override-callout" id="override-callout">
+        <strong>&#9888; Override Rule Applied</strong>
+        <span id="override-reason"></span>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Score Breakdown</h2></div>
+      <div class="card-body" style="padding:0;">
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th>Factor</th>
+              <th>Selected Option</th>
+              <th style="text-align:center">Score</th>
+              <th style="text-align:center">Weight</th>
+              <th style="text-align:right">Contribution</th>
+            </tr>
+          </thead>
+          <tbody id="breakdown-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  const FACTORS = [
+    {
+      name: 'Execution Method', weight: 0.15,
+      options: [
+        'Via stored procedure/tool with built-in validation',
+        'Ad-hoc script, peer-reviewed before running',
+        'Ad-hoc query/script, no review'
+      ]
+    },
+    {
+      name: 'Reversibility', weight: 0.20,
+      options: [
+        'Tested rollback or restore path available',
+        'Backup exists but rollback untested',
+        'No rollback possible (one-way change)'
+      ]
+    },
+    {
+      name: 'Blast Radius', weight: 0.15,
+      options: [
+        'Single record',
+        'Bounded set (e.g., fewer than 100 records, one entity)',
+        'Bulk/table-wide or cross-system'
+      ]
+    },
+    {
+      name: 'Data Sensitivity / Materiality', weight: 0.25,
+      options: [
+        'Non-sensitive, non-regulated',
+        'Sensitive but not ICFR/regulated',
+        'ICFR-relevant, financial, regulated, or PII 5'
+      ]
+    },
+    {
+      name: 'Pre-prod Validation', weight: 0.15,
+      options: [
+        'Tested in an environment matching production',
+        'Tested but environment differs materially, or partial testing',
+        'Untested / emergency execution'
+      ]
+    },
+    {
+      name: 'Segregation of Duties', weight: 0.10,
+      options: [
+        'Requester, executor, and validator are all different people',
+        'Two of the three roles are distinct',
+        'Same person requests, executes, and validates'
+      ]
+    }
+  ];
+
+  function calculate() {
+    const scores = [];
+    let allAnswered = true;
+
+    for (let i = 1; i <= 6; i++) {
+      const sel = document.querySelector(`input[name="f${i}"]:checked`);
+      if (!sel) { allAnswered = false; break; }
+      scores.push(parseInt(sel.value));
+    }
+
+    if (!allAnswered) {
+      alert('Please select an option for all six risk factors before calculating.');
+      return;
+    }
+
+    let weighted = 0;
+    FACTORS.forEach((f, idx) => { weighted += scores[idx] * f.weight; });
+    weighted = Math.round(weighted * 100) / 100;
+
+    // Determine tier from weighted score
+    let tier, tierClass, chipClass;
+    if (weighted <= 1.6) {
+      tier = 'Low'; tierClass = 'tier-low'; chipClass = 'chip-low';
+    } else if (weighted <= 2.3) {
+      tier = 'Medium'; tierClass = 'tier-medium'; chipClass = 'chip-medium';
+    } else {
+      tier = 'High'; tierClass = 'tier-high'; chipClass = 'chip-high';
+    }
+
+    // Override rule
+    const reversibilityScore = scores[1]; // factor 2, index 1
+    const sensitivityScore   = scores[3]; // factor 4, index 3
+    let overrideTriggered = false;
+    let overrideReasons = [];
+
+    if (reversibilityScore === 3) overrideReasons.push('Reversibility scored 3 (No rollback possible)');
+    if (sensitivityScore === 3)   overrideReasons.push('Data Sensitivity/Materiality scored 3 (ICFR-relevant, financial, regulated, or PII)');
+
+    if (overrideReasons.length > 0 && tier !== 'High') {
+      overrideTriggered = true;
+      tier = 'High'; tierClass = 'tier-high'; chipClass = 'chip-high';
+    }
+
+    // Render tier
+    const tierEl = document.getElementById('tier-text');
+    tierEl.textContent = tier;
+    tierEl.className = 'tier-value ' + tierClass;
+    document.getElementById('score-text').textContent = weighted.toFixed(2);
+
+    // Tier marker position (1.0 to 3.0 range mapped to 0%–100%)
+    const pct = ((weighted - 1.0) / 2.0) * 100;
+    document.getElementById('tier-marker').style.left = Math.min(Math.max(pct, 0), 100) + '%';
+
+    // Override callout
+    const callout = document.getElementById('override-callout');
+    if (overrideTriggered) {
+      callout.style.display = 'block';
+      document.getElementById('override-reason').textContent =
+        'Tier automatically elevated to High. Triggered by: ' + overrideReasons.join('; ') +
+        '. Weighted score (' + weighted.toFixed(2) + ') was overridden.';
+    } else {
+      callout.style.display = 'none';
+    }
+
+    // Breakdown table
+    const tbody = document.getElementById('breakdown-body');
+    tbody.innerHTML = '';
+    FACTORS.forEach((f, idx) => {
+      const score = scores[idx];
+      const contribution = score * f.weight;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${f.name}</td>
+        <td>${f.options[score - 1]}</td>
+        <td style="text-align:center">${score}</td>
+        <td style="text-align:center">${(f.weight * 100).toFixed(0)}%</td>
+        <td class="contribution">${contribution.toFixed(3)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Total row
+    const totalTr = document.createElement('tr');
+    totalTr.className = 'total-row';
+    totalTr.innerHTML = `
+      <td colspan="4"><strong>Weighted Total Score</strong></td>
+      <td class="contribution"><strong>${weighted.toFixed(2)}</strong></td>
+    `;
+    tbody.appendChild(totalTr);
+
+    // Tier row
+    const tierTr = document.createElement('tr');
+    tierTr.className = 'total-row';
+    tierTr.innerHTML = `
+      <td colspan="4"><strong>Risk Tier</strong>${overrideTriggered ? ' <em style="font-weight:400;color:#9b1c1c">(override applied)</em>' : ''}</td>
+      <td style="text-align:right"><span class="tier-chip ${chipClass}">${tier}</span></td>
+    `;
+    tbody.appendChild(tierTr);
+
+    // Show results
+    const resultsEl = document.getElementById('results');
+    resultsEl.style.display = 'block';
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function resetForm() {
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.getElementById('fix-description').value = '';
+    document.getElementById('results').style.display = 'none';
+  }
+
+  function printSummary() {
+    const resultsEl = document.getElementById('results');
+    if (resultsEl.style.display === 'none') {
+      alert('Please calculate the risk assessment first before printing.');
+      return;
+    }
+    window.print();
+  }
+</script>
+
+</body>
+</html>
